@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Meta y recursos -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Paypago - Banca Virtual Interactiva</title>
+  <!-- Fuente Inter desde Google Fonts -->
+  <link href="https://fonts.googleapis.com/css?family=Inter:400,500,600,700&display=swap" rel="stylesheet">
+  <!-- Bootstrap Icons CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    /* ====================== RESET & BASE ====================== */
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      width: 100vw;
+      font-family: 'Inter', Open Sans, Arial, sans-serif;
+      background: #203a4a;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      overflow: hidden;
+    }
+    * { box-sizing: inherit; }
+    img, svg { display: block; max-width: 100%; }
+    button, input { font-family: inherit; }
+    [hidden] { display: none !important; }
+
+    /* ====================== LOGIN ====================== */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100vw;
+      background: #203a4a;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    .pp-logo {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 2rem;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pp-logo .pp-pay { color: #00bfa5; }
+    .pp-logo .pp-pago { color: #3752ff; margin-left: -2px;}
+    .login-phone-box {
+      background: rgba(32, 58, 74, 0.6);
+      border: 2px solid #00bfa5;
+      border-radius: 1.2em;
+      padding: 1.3em 1.7em;
+      display: flex;
+      align-items: center;
+      min-width: 280px;
+      box-shadow: 0 4px 28px 0 rgba(0,0,0,0.07);
+      margin-bottom: 1.2em;
+    }
+    .phone-prefix {
+      color: #3752ff;
+      font-weight: 600;
+      font-size: 1.1em;
+      margin-right: 0.5em;
+      user-select: none;
+    }
+    .login-phone {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 1.1em;
+      letter-spacing: 1px;
+      width: 120px;
+      text-align: left;
+      font-weight: 600;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+    .login-arrow-btn {
+      background: #00bfa5;
+      border: none;
+      border-radius: 50%;
+      width: 2.5em;
+      height: 2.5em;
+      margin-left: 0.7em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.1s;
+      box-shadow: 0 2px 8px 0 #00bfa548;
+    }
+    .login-arrow-btn:active,
+    .login-arrow-btn:focus-visible {
+      background: #009e8a;
+    }
+    .login-arrow-btn i {
+      color: #fff;
+      font-size: 1.3em;
+      margin-left: 1px;
+    }
+
+    /* ====================== LOADER ====================== */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(32, 58, 74, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+      animation: fadeIn 0.2s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0;}
+      to { opacity: 1;}
+    }
+    .loader-spinner {
+      border: 4px solid #00bfa5;
+      border-top: 4px solid #3752ff;
+      border-radius: 50%;
+      width: 52px; height: 52px;
+      animation: spin 1s linear infinite;
+      background: transparent;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg);}
+    }
+
+    /* ====================== OTP SCREEN ====================== */
+    #otp-screen {
+      position: absolute;
+      inset: 0;
+      min-height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      background: #203a4a;
+      z-index: 2;
+    }
+    .otp-panel {
+      margin-top: 2.2em;
+      width: 100vw;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+      padding: 0 2em;
+      align-items: center;
+      gap: 1em;
+    }
+    .otp-code {
+      font-size: 2.1em;
+      font-family: monospace;
+      letter-spacing: 0.2em;
+      color: #fff;
+      background: rgba(55,82,255,0.13);
+      border-radius: 0.35em;
+      padding: 0.1em 0.6em;
+      font-weight: 700;
+      user-select: all;
+    }
+    .otp-wheel-wrapper {
+      position: relative;
+      width: 3.5em;
+      height: 3.5em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .otp-wheel {
+      width: 2.6em;
+      height: 2.6em;
+      border-radius: 50%;
+      border: 5px solid #3752ff;
+      border-top: 5px solid #00bfa5;
+      animation: otp-spin 7s linear infinite;
+      box-sizing: border-box;
+    }
+    @keyframes otp-spin {
+      to { transform: rotate(360deg); }
+    }
+    .otp-progress-ring {
+      position: absolute;
+      top: 0; left: 0;
+      width: 3.5em; height: 3.5em;
+      pointer-events: none;
+      transform: rotate(-90deg);
+    }
+    .otp-progress-ring circle {
+      stroke: #00bfa5;
+      stroke-width: 4.5;
+      fill: none;
+      opacity: 0.7;
+      transition: stroke-dashoffset 0.2s linear;
+    }
+
+    /* ====================== PIN SCREEN ====================== */
+    #pin-screen {
+      position: absolute;
+      inset: 0;
+      min-height: 100vh; width: 100vw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #203a4a;
+      z-index: 3;
+    }
+    .pin-title {
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.4em;
+      margin-bottom: 1.5em;
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+    .pin-dots {
+      display: flex;
+      flex-direction: row;
+      gap: 1em;
+      margin-bottom: 2.2em;
+      align-items: center;
+      justify-content: center;
+    }
+    .pin-dot {
+      width: 24px; height: 6px;
+      border-radius: 4px;
+      background: #3752ff;
+      opacity: 0.6;
+      transition: background 0.18s, opacity 0.18s;
+      display: inline-block;
+    }
+    .pin-dot.filled {
+      background: #00bfa5;
+      opacity: 1;
+      box-shadow: 0 1px 7px 0 #00bfa588;
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 72px);
+      grid-gap: 1.2em;
+      justify-content: center;
+      margin-bottom: 2em;
+      margin-top: 1em;
+      width: fit-content;
+    }
+    .pin-key {
+      background: #223b53;
+      border: none;
+      border-radius: 50%;
+      width: 62px;
+      height: 62px;
+      font-size: 1.5em;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #00bfa529;
+      transition: background 0.12s, transform 0.08s;
+      will-change: transform;
+      user-select: none;
+    }
+    .pin-key:active {
+      background: #00bfa5;
+      color: #fff;
+      transform: scale(0.94);
+    }
+    .pin-key[data-key="del"] {
+      background: #3752ff;
+      color: #fff;
+      font-size: 1.5em;
+    }
+
+    /* ====================== PIN LOADER (ANIMACIÓN P) ====================== */
+    .pin-loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255,255,255,0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      animation: fadeIn 0.2s;
+      pointer-events: all;
+      flex-direction: column;
+    }
+    .pin-loader-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pin-loader-P {
+      font-weight: 800;
+      color: #00bfa5;
+      font-size: 4.2em;
+      position: relative;
+      animation: Pdrop 1.2s cubic-bezier(.68,-0.55,.27,1.55) 0s infinite alternate;
+      will-change: transform;
+      text-shadow: 0 8px 36px #00bfa544;
+      z-index: 2;
+      letter-spacing: -3px;
+      filter: drop-shadow(0 1px 0 #16e6b0);
+    }
+    @keyframes Pdrop {
+      0% { transform: translateY(-140px) rotate(-10deg);}
+      45% { transform: translateY(0) rotate(0deg);}
+      55% { transform: translateY(-18px) rotate(12deg);}
+      100% { transform: translateY(0) rotate(0deg);}
+    }
+    .pc-bounce {
+      margin-top: 1.2em;
+      position: relative;
+      width: 64px; height: 54px;
+      display: flex; align-items: flex-end; justify-content: center;
+      animation: pc-bounce 1.2s infinite cubic-bezier(.68,-0.55,.27,1.55);
+    }
+    @keyframes pc-bounce {
+      0% { transform: translateY(-32px);}
+      45% { transform: translateY(0);}
+      55% { transform: translateY(-10px);}
+      100% { transform: translateY(0);}
+    }
+    .pc-body {
+      width: 62px; height: 32px;
+      background: #d8e2f1;
+      border-radius: 8px 8px 12px 12px;
+      box-shadow: 0 4px 16px #203a4a22;
+      border: 3px solid #3752ff;
+      position: relative;
+      z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .pc-screen {
+      width: 44px; height: 20px;
+      background: #203a4a;
+      border-radius: 5px;
+      margin: 0 auto;
+      margin-top: 2px;
+      border: 2px solid #3752ff;
+    }
+    .pc-stand {
+      width: 14px; height: 8px;
+      background: #00bfa5;
+      border-radius: 0 0 8px 8px;
+      margin: -5px auto 0 auto;
+      position: absolute; left: 24px; top: 30px; z-index: 1;
+      box-shadow: 0 2px 4px #00bfa528;
+    }
+
+    /* ====================== DASHBOARD ====================== */
+    #dashboard {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      width: 100vw;
+      align-items: center;
+      background: #203a4a;
+      z-index: 4;
+      transition: background 0.2s;
+      overflow-y: auto;
+    }
+    .dash-header {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100vw;
+      padding: 1.4em 1.2em 0.7em 3.6em;
+      position: relative;
+      min-height: 64px;
+      margin-bottom: 0.7em;
+    }
+    .dash-avatar {
+      background: linear-gradient(135deg, #00bfa5 55%, #3752ff 100%);
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin-right: 1em;
+      font-size: 2em;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 2px 11px #00bfa536;
+      user-select: none;
+    }
+    .dash-greeting {
+      font-size: 1.15em;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #fff;
+      margin-right: 2em;
+    }
+    /* Triángulo triple tap */
+    .dash-tap-triangle {
+      position: absolute;
+      left: 18px; top: 18px;
+      width: 36px; height: 36px;
+      background: transparent;
+      z-index: 80;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.11s;
+    }
+    .dash-tap-triangle svg {
+      width: 100%; height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .dash-tap-triangle:active { transform: scale(0.96);}
+    /* Caja de saldo */
+    .dash-balance-box {
+      background: rgba(255,255,255,0.05);
+      border-radius: 1.3em;
+      border: 2.5px solid #00bfa5;
+      margin: 0 auto 1.7em auto;
+      box-shadow: 0 4px 28px 0 rgba(0,191,165,0.07);
+      width: 95vw; max-width: 380px;
+      min-width: 260px;
+      padding: 1.6em 1.1em 1.5em 1.1em;
+      text-align: center;
+    }
+    .dash-balance-title {
+      color: #d3e2fd;
+      font-size: 1.1em;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 0.7em;
+    }
+    .dash-balance-amount {
+      font-size: 2.5em;
+      color: #00bfa5;
+      font-family: "Inter", monospace;
+      font-weight: 800;
+      letter-spacing: -1.7px;
+      text-shadow: 0 2px 12px #00bfa524;
+      margin-bottom: 0.1em;
+    }
+    /* Botones principales */
+    .dash-actions {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 1.2em;
+      margin-bottom: 1.7em;
+      flex-wrap: wrap;
+    }
+    .dash-action-btn {
+      background: #223b53;
+      border: none;
+      border-radius: 1em;
+      color: #fff;
+      font-size: 1.15em;
+      font-weight: 600;
+      padding: 1.2em 1.1em 1.1em 1.1em;
+      min-width: 112px; min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      box-shadow: 0 2px 12px #3752ff19;
+      cursor: pointer;
+      transition: background 0.14s, transform 0.08s;
+      gap: 0.7em;
+      position: relative;
+      outline: none;
+      user-select: none;
+    }
+    .dash-action-btn:active, .dash-action-btn:focus-visible {
+      background: #00bfa5;
+      color: #fff;
+      transform: scale(0.97);
+    }
+    .dash-action-btn i {
+      font-size: 2.1em;
+      margin-bottom: 0.3em;
+      color: #00bfa5;
+      transition: color 0.13s;
+    }
+    .dash-action-btn:active i,
+    .dash-action-btn:focus-visible i {
+      color: #fff;
+    }
+    /* Movimientos */
+    .dash-mov-btn {
+      background: #3752ff;
+      color: #fff;
+      border: none;
+      border-radius: 0.9em;
+      font-size: 1.1em;
+      font-weight: 600;
+      padding: 0.95em 2.4em;
+      margin: 0.6em 0 1.5em 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7em;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #3752ff25;
+      transition: background 0.16s;
+      outline: none;
+    }
+    .dash-mov-btn:active, .dash-mov-btn:focus-visible {
+      background: #00bfa5;
+      color: #fff;
+    }
+    .dash-mov-btn i {
+      font-size: 1.4em;
+    }
+
+    /* ====================== MODALS ====================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(32,58,74,0.81);
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.14s;
+    }
+    .modal {
+      background: #fff;
+      color: #203a4a;
+      border-radius: 1.2em;
+      box-shadow: 0 8px 50px #203a4a33;
+      padding: 2em 1.7em 1.7em 1.7em;
+      min-width: 280px; max-width: 97vw;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1em;
+      align-items: stretch;
+    }
+    .modal-title {
+      font-size: 1.32em;
+      font-weight: 700;
+      margin-bottom: 0.3em;
+      color: #00bfa5;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+    .modal-close-btn {
+      position: absolute;
+      top: 18px; right: 18px;
+      background: #f7f7f7;
+      border: none;
+      color: #203a4a;
+      border-radius: 50%;
+      width: 34px; height: 34px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.32em;
+      cursor: pointer;
+      transition: background 0.13s,color 0.13s;
+      z-index: 10;
+    }
+    .modal-close-btn:active,
+    .modal-close-btn:focus-visible {
+      background: #e6e6e6;
+      color: #00bfa5;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 1.2em;
+      justify-content: center;
+      margin-top: 1.4em;
+      flex-wrap: wrap;
+    }
+    .modal-btn {
+      border: none;
+      border-radius: 0.7em;
+      background: #00bfa5;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1em;
+      padding: 0.7em 1.6em;
+      box-shadow: 0 2px 7px #00bfa528;
+      cursor: pointer;
+      transition: background 0.12s;
+      outline: none;
+    }
+    .modal-btn:active, .modal-btn:focus-visible {
+      background: #3752ff;
+      color: #fff;
+    }
+    .modal input, .modal select {
+      font-size: 1em;
+      padding: 0.7em;
+      border-radius: 0.6em;
+      border: 1.3px solid #00bfa5;
+      outline: none;
+      width: 100%;
+      margin-bottom: 0.9em;
+      background: #f7faff;
+      color: #203a4a;
+      font-family: inherit;
+      transition: border 0.12s;
+    }
+    .modal label {
+      font-weight: 600;
+      color: #223b53;
+      margin-bottom: 0.3em;
+      font-size: 1em;
+    }
+    .modal select:active, .modal select:focus-visible,
+    .modal input:active, .modal input:focus-visible {
+      border: 1.5px solid #3752ff;
+    }
+
+    /* ====================== MOVIMIENTOS LIST ====================== */
+    .movimientos-list {
+      padding: 1.3em 0.6em 1em 0.6em;
+      max-height: 56vh;
+      overflow-y: auto;
+      width: 100vw;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    .movimiento {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      padding: 0.7em 0.7em 0.7em 0.7em;
+      border-radius: 0.8em;
+      margin-bottom: 0.6em;
+      background: #213b4b;
+      box-shadow: 0 2px 7px #00bfa528;
+      font-size: 1.05em;
+    }
+    .mov-icon {
+      font-size: 1.3em;
+      margin-right: 0.6em;
+    }
+    .mov-amount {
+      font-weight: 700;
+      font-size: 1.15em;
+    }
+    .mov-in {
+      color: #00bfa5;
+    }
+    .mov-out {
+      color: #ff3758;
+    }
+    .mov- ahorro {
+      color: #3752ff;
+    }
+    .mov-data {
+      flex: 1;
+      min-width: 0;
+    }
+    .mov-date {
+      font-size: 0.94em;
+      color: #a9badd;
+      margin-top: 1px;
+      font-weight: 400;
+      opacity: 0.8;
+    }
+    .mov-title {
+      font-weight: 500;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      overflow: hidden;
+      max-width: 140px;
+      color: #fff;
+      margin-bottom: 1px;
+    }
+
+    /* ====================== RETIRO PIN MODAL ====================== */
+    .withdraw-pin {
+      background: #223b53;
+      color: #fff;
+      border-radius: 0.8em;
+      padding: 1.1em 1.3em;
+      margin: 0.7em auto;
+      font-size: 1.35em;
+      font-family: monospace;
+      letter-spacing: 0.2em;
+      text-align: center;
+      font-weight: 700;
+      box-shadow: 0 2px 8px #00bfa522;
+    }
+    .withdraw-timer {
+      font-size: 1em;
+      color: #3752ff;
+      margin-top: 0.7em;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* ====================== TOASTS ====================== */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 3.4em;
+      background: #3752ff;
+      color: #fff;
+      padding: 1em 2em;
+      border-radius: 1.2em;
+      box-shadow: 0 4px 24px #3752ff30;
+      font-size: 1.1em;
+      font-weight: 500;
+      z-index: 9999;
+      transform: translateX(-50%) scale(1);
+      opacity: 0.97;
+      pointer-events: none;
+      transition: opacity 0.18s, transform 0.18s;
+      max-width: 80vw;
+      min-width: 120px;
+      text-align: center;
+    }
+    .toast.hide {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.95);
+    }
+
+    /* ====================== PANEL OCULTO ====================== */
+    .hidden-panel {
+      position: fixed;
+      left: 50%; top: 50%;
+      transform: translate(-50%,-50%);
+      background: #fff;
+      color: #203a4a;
+      min-width: 260px;
+      max-width: 90vw;
+      border-radius: 1.3em;
+      box-shadow: 0 8px 60px #203a4a2c;
+      padding: 2em 1.3em 1.5em 1.3em;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2em;
+      align-items: stretch;
+      animation: fadeIn 0.18s;
+    }
+    .panel-section {
+      margin-bottom: 1.1em;
+    }
+    .panel-title {
+      font-weight: 700; color: #00bfa5;
+      margin-bottom: 0.7em;
+      font-size: 1.2em;
+      text-align: left;
+    }
+    .panel-btn {
+      border: none;
+      background: #00bfa5;
+      color: #fff;
+      border-radius: 0.8em;
+      font-size: 1em;
+      font-weight: 600;
+      padding: 0.7em 1.2em;
+      margin-bottom: 0.7em;
+      transition: background 0.13s;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 0 2px 12px #00bfa528;
+    }
+    .panel-btn:active, .panel-btn:focus-visible {
+      background: #3752ff;
+      color: #fff;
+    }
+    .panel-debug {
+      background: #f7faff;
+      color: #203a4a;
+      font-size: 0.92em;
+      border-radius: 0.8em;
+      padding: 1em 0.6em;
+      max-height: 20vh;
+      overflow: auto;
+      margin-top: 1em;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .panel-countdown {
+      display: flex;
+      align-items: center;
+      gap: 1em;
+      margin-top: 0.5em;
+    }
+    .panel-countdown-timer {
+      font-weight: 700;
+      color: #3752ff;
+      font-size: 1.1em;
+      letter-spacing: 0.04em;
+    }
+    /* ============= ACCESIBILIDAD ============= */
+    [role="button"] { cursor: pointer; }
+    .visually-hidden { 
+      position: absolute !important; 
+      height: 1px; width: 1px;
+      overflow: hidden; clip: rect(1px,1px,1px,1px);
+      white-space: nowrap; border: 0;
+      padding: 0; margin: 0;
+    }
+    /* ============= RESPONSIVE ============= */
+    @media (max-width: 700px) {
+      .dash-header { padding-left: 2.2em; }
+      .dash-balance-box { max-width: 95vw; }
+      .modal, .hidden-panel { min-width: 95vw; }
+    }
+    @media (max-width: 400px) {
+      .dash-balance-box { min-width: 98vw;}
+      .modal, .hidden-panel { min-width: 98vw; }
+      .dash-header { padding-left: 1.1em;}
+    }
+    @media (max-height: 590px) {
+      .dash-balance-box { margin-bottom: 1.1em;}
+      .dash-actions { margin-bottom: 1em;}
+    }
+    @media (pointer: coarse) {
+      .modal { padding-right: 0.3em; }
+    }
+    /* ============= REDUCED MOTION ============= */
+    @media (prefers-reduced-motion: reduce) {
+      .loader-spinner,
+      .otp-wheel,
+      .pc-bounce,
+      .pin-loader-P {
+        animation-duration: 3.5s !important;
+        animation-iteration-count: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= LOGIN SCREEN ================= -->
+  <section id="login-screen">
+    <div class="pp-logo"><span class="pp-pay">Pay</span><span class="pp-pago">pago</span></div>
+    <div class="login-phone-box">
+      <span class="phone-prefix">+57</span>
+      <input class="login-phone" type="tel" value="3118596890" readonly aria-label="Número de teléfono">
+      <button class="login-arrow-btn" role="button" aria-label="Ingresar" id="login-next-btn">
+        <i class="bi bi-arrow-right"></i>
+      </button>
+    </div>
+  </section>
+  <!-- ================= LOADING OVERLAY ================= -->
+  <div class="loading-overlay" id="loading-overlay" hidden>
+    <div class="loader-spinner" aria-label="Cargando" role="status"></div>
+  </div>
+  <!-- ================= OTP SCREEN ================= -->
+  <section id="otp-screen" hidden>
+    <div class="otp-panel">
+      <span class="otp-code" id="otp-code" aria-label="OTP">------</span>
+      <div class="otp-wheel-wrapper">
+        <div class="otp-wheel" id="otp-wheel"></div>
+        <svg class="otp-progress-ring" width="56" height="56">
+          <circle cx="28" cy="28" r="24" id="otp-progress-circle"/>
+        </svg>
+      </div>
+    </div>
+    <div style="margin-top:4em;text-align:center;opacity:0.15;user-select:none;">
+      <span style="font-size:2em;">Paypago OTP</span>
+    </div>
+  </section>
+  <!-- ================= PIN SCREEN ================= -->
+  <section id="pin-screen" hidden>
+    <div class="pin-title">¡Digita tu Clave Pay!</div>
+    <div class="pin-dots" id="pin-dots">
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+      <span class="pin-dot"></span>
+    </div>
+    <div class="pin-keypad" id="pin-keypad">
+      <!-- Números del 1 al 9, 0 y borrar se generan vía JS -->
+    </div>
+  </section>
+  <!-- ================= PIN ANIMATION LOADER ================= -->
+  <div class="pin-loader-overlay" id="pin-loader-overlay" hidden>
+    <div class="pin-loader-content">
+      <span class="pin-loader-P">P</span>
+      <!-- Animación de PC rebotando -->
+      <div class="pc-bounce">
+        <div class="pc-body">
+          <div class="pc-screen"></div>
+        </div>
+        <div class="pc-stand"></div>
+      </div>
+    </div>
+  </div>
+  <!-- ================= DASHBOARD ================= -->
+  <section id="dashboard" hidden>
+    <!-- Triángulo triple tap -->
+    <div class="dash-tap-triangle" id="dash-tap-triangle" aria-label="Panel oculto" tabindex="0">
+      <svg viewBox="0 0 36 36">
+        <polygon points="0,36 36,36 0,0" fill="#00bfa5" />
+      </svg>
+    </div>
+    <header class="dash-header">
+      <div class="dash-avatar" aria-label="Avatar usuario">J</div>
+      <span class="dash-greeting">¡Hola, José!</span>
+    </header>
+    <div class="dash-balance-box">
+      <div class="dash-balance-title">Tu Saldo</div>
+      <div class="dash-balance-amount" id="dash-balance-amount">$0,00</div>
+    </div>
+    <div class="dash-actions">
+      <button class="dash-action-btn" role="button" aria-label="Enviar dinero" id="btn-enviar">
+        <i class="bi bi-send"></i>Enviar
+      </button>
+      <button class="dash-action-btn" role="button" aria-label="Retirar dinero" id="btn-retirar">
+        <i class="bi bi-cash-stack"></i>Retirar
+      </button>
+      <button class="dash-action-btn" role="button" aria-label="Colchón de ahorro" id="btn-colchon">
+        <i class="bi bi-piggy-bank"></i>Colchón
+      </button>
+    </div>
+    <button class="dash-mov-btn" role="button" aria-label="Ver movimientos" id="btn-movimientos">
+      <i class="bi bi-arrow-left-right"></i>Movimientos
+    </button>
+    <!-- Movimientos List Modal -->
+    <div id="movimientos-modal" class="modal-overlay" hidden>
+      <div class="modal">
+        <button class="modal-close-btn" id="movimientos-close-btn" aria-label="Cerrar movimientos">
+          <i class="bi bi-x-lg"></i>
+        </button>
+        <div class="modal-title">Movimientos</div>
+        <div class="movimientos-list" id="movimientos-list"></div>
+      </div>
+    </div>
+  </section>
+  <!-- ================= MODALS (Enviar, Retirar, Colchón) ================= -->
+  <!-- Modal Enviar -->
+  <div id="modal-enviar" class="modal-overlay" hidden>
+    <form class="modal" id="enviar-form" autocomplete="off">
+      <button class="modal-close-btn" type="button" id="enviar-close-btn" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="modal-title">Enviar Dinero</div>
+      <label for="enviar-pais">País</label>
+      <select id="enviar-pais" required>
+        <option value="CO">Colombia</option>
+        <option value="PE">Perú</option>
+        <option value="EC">Ecuador</option>
+        <option value="MX">México</option>
+      </select>
+      <label for="enviar-banco">Banco</label>
+      <select id="enviar-banco" required>
+        <option value="Bancolombia">Bancolombia</option>
+        <option value="Davivienda">Davivienda</option>
+        <option value="BBVA">BBVA</option>
+        <option value="Bogota">Banco de Bogotá</option>
+        <option value="Nequi">Nequi</option>
+        <option value="Daviplata">Daviplata</option>
+      </select>
+      <label for="enviar-dest">Destinatario</label>
+      <input type="text" id="enviar-dest" placeholder="Nombre, cédula o número" required autocomplete="off"/>
+      <label for="enviar-monto">Monto</label>
+      <input type="number" id="enviar-monto" placeholder="Ej: 100000" min="1000" step="500" required/>
+      <div class="modal-actions">
+        <button class="modal-btn" type="submit">Enviar</button>
+      </div>
+    </form>
+  </div>
+  <!-- Modal Retirar -->
+  <div id="modal-retirar" class="modal-overlay" hidden>
+    <div class="modal" id="retirar-modal-content">
+      <button class="modal-close-btn" type="button" id="retirar-close-btn" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="modal-title">Retirar Dinero</div>
+      <div id="retirar-content">
+        <button class="modal-btn" id="btn-solicitar-retiro">Solicitar PIN de Retiro</button>
+      </div>
+    </div>
+  </div>
+  <!-- Modal Colchón -->
+  <div id="modal-colchon" class="modal-overlay" hidden>
+    <form class="modal" id="colchon-form" autocomplete="off">
+      <button class="modal-close-btn" type="button" id="colchon-close-btn" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="modal-title">Nuevo Colchón</div>
+      <label for="colchon-nombre">Nombre</label>
+      <input type="text" id="colchon-nombre" placeholder="Ej: Viaje, Estudios" required/>
+      <label for="colchon-monto">Monto</label>
+      <input type="number" id="colchon-monto" placeholder="Ej: 500000" min="10000" step="1000" required/>
+      <div class="modal-actions">
+        <button class="modal-btn" type="submit">Crear</button>
+      </div>
+    </form>
+  </div>
+  <!-- Toasts -->
+  <div class="toast" id="toast" hidden></div>
+  <!-- ================= PANEL OCULTO (Triple Tap) ================= -->
+  <div class="hidden-panel" id="hidden-panel" hidden>
+    <button class="modal-close-btn" type="button" id="panel-close-btn" aria-label="Cerrar panel">
+      <i class="bi bi-x-lg"></i>
+    </button>
+    <div class="panel-section">
+      <div class="panel-title">Activar App</div>
+      <button class="panel-btn" id="panel-activate-btn">Activar (Animación P + Permisos)</button>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">Auto-recargar</div>
+      <label>Monto a recargar</label>
+      <input type="number" id="panel-reload-amount" placeholder="Ej: 100000" min="10000" step="1000"/>
+      <div class="panel-countdown">
+        <button class="panel-btn" id="panel-reload-btn">Recargar Ahora</button>
+        <span class="panel-countdown-timer" id="panel-countdown-timer" hidden>00:00</span>
+        <button class="panel-btn" id="panel-reload-posponer-btn">Posponer</button>
+      </div>
+    </div>
+    <div class="panel-section">
+      <div class="panel-title">Debug</div>
+      <div class="panel-debug" id="panel-debug"></div>
+    </div>
+  </div>
+  <!-- ============= INSTRUCCIONES APK (al final del archivo) ============= -->
+  <div class="modal-overlay" id="apk-instructions-modal" hidden>
+    <div class="modal">
+      <button class="modal-close-btn" type="button" id="apk-instructions-close" aria-label="Cerrar">
+        <i class="bi bi-x-lg"></i>
+      </button>
+      <div class="modal-title">Cómo exportar a APK</div>
+      <div>
+        <ol>
+          <li>Abre este archivo <b>index.html</b> en tu navegador para probar la app.</li>
+          <li>Para convertirla en una APK de Android:<br>
+            <ul>
+              <li>Utiliza <a href="https://capacitorjs.com/" target="_blank">Capacitor</a>, <a href="https://cordova.apache.org/" target="_blank">Cordova</a> o <a href="https://phonegap.com/" target="_blank">PhoneGap</a>.</li>
+              <li>Copia este archivo <b>index.html</b> en la carpeta <b>www</b> o <b>public</b> de tu proyecto.</li>
+              <li>Asegúrate de que las dependencias de fuentes/CDN están en línea o descárgalas si deseas trabajar offline total.</li>
+              <li>Compila el proyecto para crear el APK. ¡Listo!</li>
+            </ul>
+          </li>
+          <li>La app ya está optimizada:
+            <ul>
+              <li>Meta viewport listo.</li>
+              <li>UI ocupa 100vh y escala perfecta.</li>
+              <li>Permisos y notificaciones listos para Android y navegadores.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <div style="text-align:center;margin-top:1em;">
+        <button class="modal-btn" id="apk-instructions-ok">Aceptar</button>
+      </div>
+    </div>
+  </div>
+  <!-- ========================== JAVASCRIPT ========================== -->
+  <script>
+    /* ====================== VARIABLES GLOBALES ======================= */
+    const phoneNumber = '3118596890'; // Fijo por requerimiento
+    const correctPin = '4750';
+    const userName = 'José';
+    let appActive = false;
+    let balance = 0;
+    let movimientos = []; // [{type, amount, date, desc, ...}]
+    let colchones = []; // [{nombre, monto}]
+    let usedOtps = [];
+    let otpTimer = null;
+    let otpCycleStart = null;
+    let otpInterval = null;
+    let pinCountdownTimer = null;
+    let withdrawPinData = null;
+    let tripleTapTimeout = null;
+    let tapCount = 0;
+    let reloadCountdown = null;
+    let reloadAmount = 0;
+    let reloadPosponerTimer = null;
+    let isAndroid = /android/i.test(navigator.userAgent);
+    let isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    // Permisos
+    let permissions = {
+      location: false,
+      notifications: false,
+      storage: true // LocalStorage siempre permitido
+    };
+
+    /* ====================== UTILIDADES ======================= */
+    function showToast(msg, color='') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      if(color) toast.style.background = color;
+      toast.hidden = false;
+      setTimeout(()=>{ toast.classList.remove('hide'); }, 10);
+      setTimeout(()=>{
+        toast.classList.add('hide');
+        setTimeout(()=>{ toast.hidden = true; toast.style.background=''; }, 600);
+      }, 2600);
+    }
+    function formatMoney(m) {
+      m = Number(m)||0;
+      return '$' + m.toLocaleString('es-CO', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    function nowDateTime() {
+      let d = new Date();
+      return (
+        d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+        +' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')
+        +':'+String(d.getSeconds()).padStart(2,'0')
+      );
+    }
+    function randomInRange(min,max) {
+      return Math.floor(Math.random()*(max-min+1)+min);
+    }
+    function maskPhone(phone) {
+      // No se usa por requerimiento, pero útil
+      let p = String(phone);
+      return p.substr(0,3)+'****'+p.substr(7,3);
+    }
+    function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+    /* ========== LOCALSTORAGE SYNC ========== */
+    function saveStorage() {
+      localStorage.setItem('userPhone', phoneNumber);
+      localStorage.setItem('appActive', appActive?'1':'0');
+      localStorage.setItem('balance', balance.toString());
+      localStorage.setItem('movimientos', JSON.stringify(movimientos));
+      localStorage.setItem('colchones', JSON.stringify(colchones));
+      localStorage.setItem('usedOtp', JSON.stringify(usedOtps));
+      localStorage.setItem('withdrawPinData', withdrawPinData?JSON.stringify(withdrawPinData):'');
+    }
+    function loadStorage() {
+      if(!localStorage.getItem('userPhone')) {
+        localStorage.setItem('userPhone', phoneNumber);
+      }
+      appActive = localStorage.getItem('appActive')==='1';
+      balance = Number(localStorage.getItem('balance'))||0;
+      try { movimientos = JSON.parse(localStorage.getItem('movimientos'))||[]; } catch{ movimientos=[];}
+      try { colchones = JSON.parse(localStorage.getItem('colchones'))||[]; } catch{ colchones=[];}
+      try { usedOtps = JSON.parse(localStorage.getItem('usedOtp'))||[]; } catch{ usedOtps=[];}
+      try { withdrawPinData = JSON.parse(localStorage.getItem('withdrawPinData'))||null; } catch{ withdrawPinData=null;}
+    }
+
+    /* ========== PANTALLAS ========== */
+    function showScreen(screen) {
+      document.getElementById('login-screen').hidden = screen!=='login';
+      document.getElementById('otp-screen').hidden = screen!=='otp';
+      document.getElementById('pin-screen').hidden = screen!=='pin';
+      document.getElementById('dashboard').hidden = screen!=='dashboard';
+      document.getElementById('loading-overlay').hidden = true;
+      document.getElementById('pin-loader-overlay').hidden = true;
+    }
+
+    /* ==================== LOGIN ==================== */
+    (() => {
+      // Guardar el número en localStorage siempre
+      localStorage.setItem('userPhone', phoneNumber);
+      // Botón login siguiente
+      document.getElementById('login-next-btn').addEventListener('click', async ()=>{
+        document.getElementById('loading-overlay').hidden = false;
+        await delay(1200 + randomInRange(0,900));
+        showScreen('otp');
+        startOtpCycle();
+      });
+    })();
+
+    /* ==================== OTP (Clave dinámica) ==================== */
+    // Gira la rueda y genera OTP cada 7s, anillo de progreso
+    function generateOtp() {
+      let otp;
+      do {
+        otp = String(randomInRange(100000,999999));
+      } while (otp==='000000'||otp==='123456'||usedOtps.includes(otp));
+      usedOtps.push(otp);
+      if(usedOtps.length>80) usedOtps.shift();
+      localStorage.setItem('usedOtp', JSON.stringify(usedOtps));
+      return otp;
+    }
+    function rotateWheel() {
+      // (Animación CSS)
+    }
+    function updateOtpProgress() {
+      const circle = document.getElementById('otp-progress-circle');
+      // SVG circle progress (7s = full)
+      let elapsed = ((Date.now()-otpCycleStart)/1000)%7;
+      let percent = elapsed/7;
+      let r = 24, c = 2*Math.PI*r;
+      circle.setAttribute('r', r);
+      circle.setAttribute('cx', 28);
+      circle.setAttribute('cy', 28);
+      circle.setAttribute('stroke-dasharray', c.toString());
+      circle.setAttribute('stroke-dashoffset', ((1-percent)*c).toString());
+    }
+    function startOtpCycle() {
+      if(otpInterval) clearInterval(otpInterval);
+      otpCycleStart = Date.now();
+      let otp = generateOtp();
+      document.getElementById('otp-code').textContent = otp;
+      updateOtpProgress();
+      otpInterval = setInterval(()=>{
+        let elapsed = (Date.now()-otpCycleStart)/1000;
+        updateOtpProgress();
+        if(elapsed>7) {
+          otpCycleStart = Date.now();
+          let newOtp = generateOtp();
+          document.getElementById('otp-code').textContent = newOtp;
+        }
+      }, 120);
+      // Avanzar a PIN tras 6 segundos automáticamente
+      setTimeout(()=>{
+        clearInterval(otpInterval);
+        showScreen('pin');
+        startPinInput();
+      }, 3500+randomInRange(700,1700));
+    }
+
+    /* ==================== PIN ==================== */
+    function startPinInput() {
+      let pinInput = '';
+      const dots = document.querySelectorAll('#pin-dots .pin-dot');
+      // Generar teclado
+      const pad = document.getElementById('pin-keypad');
+      pad.innerHTML='';
+      [1,2,3,4,5,6,7,8,9,'del',0].forEach(k=>{
+        let btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pin-key';
+        btn.setAttribute('role','button');
+        btn.setAttribute('aria-label', k==='del'?'Borrar':`Número ${k}`);
+        btn.textContent = (k==='del')?'←':k;
+        btn.dataset.key = k;
+        btn.addEventListener('click',()=>{
+          if(k==='del') {
+            if(pinInput.length>0) pinInput = pinInput.slice(0,-1);
+          } else if(pinInput.length<4) {
+            pinInput+=k;
+          }
+          // Actualiza puntos
+          dots.forEach((d,i)=>{d.classList.toggle('filled',i<pinInput.length);});
+          if(pinInput.length===4) {
+            if(pinInput===correctPin) {
+              showPinLoaderAndActivate();
+            } else {
+              showToast('Clave incorrecta','#ff3758');
+              pinInput = '';
+              dots.forEach(d=>d.classList.remove('filled'));
+            }
+          }
+        });
+        pad.appendChild(btn);
+      });
+    }
+    function showPinLoaderAndActivate() {
+      document.getElementById('pin-loader-overlay').hidden = false;
+      // Animación entre 1-8s
+      let dur = randomInRange(1100,7900);
+      // Animación P y PC rebote ya es en CSS
+      setTimeout(()=>{
+        showScreen('dashboard');
+        loadStorage();
+        updateBalance();
+        updateMovimientosList();
+        updateColchones();
+        // Si está inactiva, saldo 0, sino saldo real
+        if(!appActive) {
+          balance = 0;
+          updateBalance();
+        }
+        saveStorage();
+      }, dur);
+    }
+
+    /* ==================== DASHBOARD ==================== */
+    function updateBalance() {
+      document.getElementById('dash-balance-amount').textContent = formatMoney(balance);
+    }
+    function updateMovimientosList() {
+      const list = document.getElementById('movimientos-list');
+      list.innerHTML = '';
+      let movs = movimientos.slice().reverse();
+      if(movs.length===0) {
+        list.innerHTML = '<div style="opacity:.7;text-align:center;color:#3752ff;">Sin movimientos aún</div>';
+      } else {
+        movs.forEach(m=>{
+          let div = document.createElement('div');
+          div.className = 'movimiento';
+          let icon = document.createElement('span');
+          icon.className = 'mov-icon';
+          icon.innerHTML = m.type==='in'
+            ?'<i class="bi bi-arrow-down-circle-fill mov-in"></i>'
+            :m.type==='out'
+              ?'<i class="bi bi-arrow-up-circle-fill mov-out"></i>'
+              :'<i class="bi bi-piggy-bank mov-ahorro"></i>';
+          let data = document.createElement('div');
+          data.className = 'mov-data';
+          let title = document.createElement('div');
+          title.className = 'mov-title';
+          title.textContent = m.desc;
+          let date = document.createElement('div');
+          date.className = 'mov-date';
+          date.textContent = m.date;
+          data.appendChild(title);
+          data.appendChild(date);
+          let amount = document.createElement('span');
+          amount.className = 'mov-amount';
+          amount.classList.add(m.type==='in'?'mov-in':m.type==='out'?'mov-out':'mov-ahorro');
+          amount.textContent = (m.type==='out'?'-':'')+formatMoney(m.amount);
+          div.appendChild(icon);
+          div.appendChild(data);
+          div.appendChild(amount);
+          list.appendChild(div);
+        });
+      }
+    }
+    function updateColchones() {
+      // No UI por defecto, solo guardar en localStorage y en movimientos
+    }
+
+    /* ========== BOTONES PRINCIPALES ========== */
+    document.getElementById('btn-enviar').onclick = ()=>{ showModal('modal-enviar'); };
+    document.getElementById('btn-retirar').onclick = ()=>{ showModal('modal-retirar'); };
+    document.getElementById('btn-colchon').onclick = ()=>{ showModal('modal-colchon'); };
+    document.getElementById('btn-movimientos').onclick = ()=>{
+      document.getElementById('movimientos-modal').hidden = false;
+      updateMovimientosList();
+    };
+    document.getElementById('movimientos-close-btn').onclick = ()=>{ document.getElementById('movimientos-modal').hidden = true; };
+
+    /* ========== ENVIAR MODAL ========== */
+    document.getElementById('enviar-close-btn').onclick = ()=>{ closeModal('modal-enviar'); };
+    document.getElementById('enviar-form').onsubmit = (e)=>{
+      e.preventDefault();
+      if(!appActive) return showToast('La cuenta está inactiva','#ff3758');
+      let monto = Number(document.getElementById('enviar-monto').value);
+      if(!monto||monto<1000) return showToast('Monto inválido','#ff3758');
+      if(monto>balance) return showToast('Saldo insuficiente','#ff3758');
+      let banco = document.getElementById('enviar-banco').value;
+      let dest = document.getElementById('enviar-dest').value;
+      movimientos.push({
+        type:'out',
+        amount: monto,
+        date: nowDateTime(),
+        desc: `A ${dest} (${banco})`
+      });
+      balance-=monto;
+      updateBalance();
+      saveStorage();
+      closeModal('modal-enviar');
+      showToast('Enviado correctamente','#00bfa5');
+    };
+
+    /* ========== RETIRAR MODAL ========== */
+    document.getElementById('retirar-close-btn').onclick = ()=>{ closeModal('modal-retirar'); };
+    document.getElementById('btn-solicitar-retiro').onclick = async ()=>{
+      if(!appActive) return showToast('La cuenta está inactiva','#ff3758');
+      await requestLocationPermission();
+      if(!permissions.location) {
+        showToast('Permiso de ubicación denegado','#ff3758');
+        return;
+      }
+      generateWithdrawPin();
+    };
+    function generateWithdrawPin() {
+      let pin = '';
+      do { pin = String(randomInRange(100000,999999)); }
+      while(pin==='000000'||pin==='123456');
+      let expires = Date.now()+30*60000;
+      withdrawPinData = {pin,expires};
+      saveStorage();
+      showWithdrawPinModal(pin,expires);
+      movimientos.push({
+        type:'out',
+        amount: 0,
+        date: nowDateTime(),
+        desc: 'Retiro solicitado (PIN '+pin+')'
+      });
+      updateMovimientosList();
+    }
+    function showWithdrawPinModal(pin,expires) {
+      let cont = document.getElementById('retirar-content');
+      cont.innerHTML = `
+        <div class="withdraw-pin">${pin}</div>
+        <div class="withdraw-timer" id="withdraw-timer"></div>
+        <div style="color:#3752ff; margin-top:0.8em;">
+          Usa este PIN en cajeros: Bancolombia, Servibanca, BBVA, etc.<br>
+          <b>Expira en 30 minutos</b>.
+        </div>
+      `;
+      startPinCountdown(expires);
+      showToast('PIN de retiro generado','#00bfa5');
+    }
+    function startPinCountdown(expires) {
+      let timerSpan = document.getElementById('withdraw-timer');
+      if(pinCountdownTimer) clearInterval(pinCountdownTimer);
+      function update() {
+        let left = Math.max(0,expires-Date.now());
+        let min = Math.floor(left/60000), sec = Math.floor((left%60000)/1000);
+        timerSpan.textContent = 'Expira en '+String(min).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+        if(left<=0) {
+          clearInterval(pinCountdownTimer);
+          timerSpan.textContent = 'Expiró';
+          withdrawPinData = null;
+          saveStorage();
+        }
+      }
+      update();
+      pinCountdownTimer = setInterval(update,1000);
+    }
+
+    /* ========== COLCHÓN MODAL ========== */
+    document.getElementById('colchon-close-btn').onclick = ()=>{ closeModal('modal-colchon'); };
+    document.getElementById('colchon-form').onsubmit = (e)=>{
+      e.preventDefault();
+      if(!appActive) return showToast('La cuenta está inactiva','#ff3758');
+      let nombre = document.getElementById('colchon-nombre').value;
+      let monto = Number(document.getElementById('colchon-monto').value);
+      if(!nombre||!monto||monto<10000) return showToast('Datos inválidos','#ff3758');
+      colchones.push({nombre, monto});
+      movimientos.push({
+        type:'ahorro',
+        amount: monto,
+        date: nowDateTime(),
+        desc: 'Colchón: '+nombre
+      });
+      saveStorage();
+      closeModal('modal-colchon');
+      showToast('Colchón creado','#00bfa5');
+    };
+
+    /* ========== FUNCIONES MODALES ========== */
+    function showModal(id) {
+      document.getElementById(id).hidden = false;
+      // Foco accesible
+      setTimeout(()=>{
+        let btn = document.querySelector('#'+id+' [role=button], #'+id+' button, #'+id+' input, #'+id+' select');
+        if(btn) btn.focus();
+      }, 90);
+    }
+    function closeModal(id) {
+      document.getElementById(id).hidden = true;
+    }
+
+    /* ========== PANEL OCULTO (TRIPLE TAP) ========== */
+    function tripleTapDetector() {
+      tapCount++;
+      if(tripleTapTimeout) clearTimeout(tripleTapTimeout);
+      tripleTapTimeout = setTimeout(()=>{ tapCount=0; }, 700);
+      if(tapCount>=3) {
+        tapCount=0;
+        showHiddenPanel();
+      }
+    }
+    document.getElementById('dash-tap-triangle').addEventListener('pointerdown', tripleTapDetector);
+    document.getElementById('dash-tap-triangle').addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' ') tripleTapDetector(); });
+    function showHiddenPanel() {
+      document.getElementById('hidden-panel').hidden = false;
+      updatePanelDebug();
+    }
+    document.getElementById('panel-close-btn').onclick = ()=>{ document.getElementById('hidden-panel').hidden = true; };
+    function updatePanelDebug() {
+      let dbg = {
+        appActive,
+        balance,
+        movimientos,
+        colchones,
+        usedOtps,
+        withdrawPinData,
+        permissions
+      };
+      document.getElementById('panel-debug').textContent = JSON.stringify(dbg,null,2);
+    }
+    // Activar App
+    document.getElementById('panel-activate-btn').onclick = ()=>{ activateApp(); };
+    function activateApp() {
+      showPinLoaderAndActivate();
+      setTimeout(async ()=>{
+        appActive = true;
+        balance = 13000000;
+        updateBalance();
+        saveStorage();
+        await requestAllPermissions();
+        showToast('¡App activada!','#00bfa5');
+        document.getElementById('hidden-panel').hidden = true;
+      }, randomInRange(1100,2600));
+    }
+    // Auto recargar
+    document.getElementById('panel-reload-btn').onclick = ()=>{ autoReloadStart(); };
+    function autoReloadStart() {
+      reloadAmount = Number(document.getElementById('panel-reload-amount').value)||0;
+      if(reloadAmount<10000) {
+        showToast('Monto inválido','#ff3758');
+        return;
+      }
+      document.getElementById('panel-countdown-timer').hidden = false;
+      let left = 9+randomInRange(2,9);
+      function updateCD() {
+        document.getElementById('panel-countdown-timer').textContent = 'Recarga en '+left+'s';
+        if(left<=0) {
+          clearInterval(reloadCountdown);
+          balance+=reloadAmount;
+          movimientos.push({
+            type:'in',
+            amount: reloadAmount,
+            date: nowDateTime(),
+            desc: 'Auto-recarga'
+          });
+          saveStorage();
+          updateBalance();
+          updateMovimientosList();
+          showToast('¡Saldo recargado!','#00bfa5');
+          sendNotification('Recarga automática','Se recargaron '+formatMoney(reloadAmount)+' a tu cuenta.');
+          document.getElementById('panel-countdown-timer').hidden = true;
+        }
+        left--;
+      }
+      updateCD();
+      reloadCountdown = setInterval(updateCD,1000);
+    }
+    // Posponer auto-recarga
+    document.getElementById('panel-reload-posponer-btn').onclick = ()=>{
+      if(reloadCountdown) clearInterval(reloadCountdown);
+      let posp = 11+randomInRange(10,30);
+      document.getElementById('panel-countdown-timer').hidden = false;
+      function upd() {
+        document.getElementById('panel-countdown-timer').textContent = 'Pospuesto '+posp+'s';
+        if(posp<=0) {
+          clearInterval(reloadPosponerTimer);
+          document.getElementById('panel-countdown-timer').hidden = true;
+          showToast('Recarga pospuesta finalizada','#3752ff');
+          autoReloadStart();
+        }
+        posp--;
+      }
+      upd();
+      reloadPosponerTimer = setInterval(upd,1000);
+    };
+
+    /* ========== PERMISOS Y NOTIFICACIONES ========== */
+    async function requestAllPermissions() {
+      await requestLocationPermission();
+      await requestNotificationPermission();
+      // Storage siempre true (localStorage)
+      permissions.storage = true;
+    }
+    async function requestLocationPermission() {
+      if(permissions.location) return true;
+      if('geolocation' in navigator) {
+        return new Promise(res=>{
+          navigator.geolocation.getCurrentPosition(
+            pos=>{
+              permissions.location = true;
+              saveStorage();
+              res(true);
+            }, 
+            err=>{
+              permissions.location = false;
+              showToast('Ubicación denegada','#ff3758');
+              saveStorage();
+              res(false);
+            }
+          );
+        });
+      } else {
+        showToast('Navegador no soporta geolocalización','#ff3758');
+        permissions.location = false;
+        saveStorage();
+        return false;
+      }
+    }
+    async function requestNotificationPermission() {
+      if(permissions.notifications) return true;
+      if('Notification' in window) {
+        let p = Notification.permission;
+        if(p==='granted') {
+          permissions.notifications = true; saveStorage(); return true;
+        } else if(p==='denied') {
+          showToast('Permiso de notificaciones denegado','#ff3758');
+          permissions.notifications = false; saveStorage(); return false;
+        } else {
+          let ans = await Notification.requestPermission();
+          permissions.notifications = (ans==='granted');
+          saveStorage();
+          if(!permissions.notifications) {
+            showToast('Permiso de notificaciones denegado','#ff3758');
+          }
+          return permissions.notifications;
+        }
+      } else {
+        showToast('Navegador no soporta notificaciones','#ff3758');
+        permissions.notifications = false; saveStorage();
+        return false;
+      }
+    }
+    function sendNotification(title,body) {
+      if(permissions.notifications && 'Notification' in window) {
+        try {
+          new Notification(title, {body, icon:'https://cdn.jsdelivr.net/gh/twbs/icons@1.11.3/icons/piggy-bank.svg'});
+        } catch(e) {
+          showToast(body);
+        }
+      } else {
+        showToast(body);
+      }
+    }
+
+    /* ========== APK INSTRUCTIONS MODAL ========== */
+    function showApkInstructions() {
+      showModal('apk-instructions-modal');
+    }
+    document.getElementById('apk-instructions-close').onclick = ()=>{ closeModal('apk-instructions-modal'); };
+    document.getElementById('apk-instructions-ok').onclick = ()=>{ closeModal('apk-instructions-modal'); };
+    // Puedes mostrar instrucciones al inicio si quieres
+    // showApkInstructions();
+
+    /* ========== CARGA Y ESTADO INICIAL ========== */
+    window.addEventListener('DOMContentLoaded', ()=>{
+      loadStorage();
+      if(appActive) {
+        balance = Number(localStorage.getItem('balance'))||13000000;
+      } else {
+        balance = 0;
+      }
+      updateBalance();
+      updateMovimientosList();
+      updateColchones();
+    });
+
+    // Accesibilidad: cierra modales con Escape
+    window.addEventListener('keydown', e=>{
+      if(e.key==='Escape') {
+        [
+          'modal-enviar','modal-retirar','modal-colchon',
+          'movimientos-modal','hidden-panel','apk-instructions-modal'
+        ].forEach(id=>{ try{document.getElementById(id).hidden=true;}catch{} });
+      }
+    });
+
+    // Actualización panel debug cada vez que se abre
+    document.getElementById('hidden-panel').addEventListener('transitionend', updatePanelDebug);
+
+    // Logs útiles para depuración
+    console.log('Paypago Web - App cargada');
+    console.log('Modo Android:', isAndroid, ' / Standalone:', isStandalone);
+
+    /* ======== OPCIONAL: Instrucciones APK al triple click en logo ======== */
+    document.querySelector('.pp-logo').addEventListener('click', ()=>{
+      showApkInstructions();
+    });
+  </script>
+</body>
+</html>
